@@ -7,7 +7,7 @@
 
 | Блок | Следующая связь |
 |---|---|
-| [page.html](page.html) | Загрузка данных → `metro-new.js → basemap.js → filters.js → app.js → measure.js → tools.js → feeds.js → present.js` |
+| [page.html](page.html) | Загрузка данных → `metro-new.js → basemap.js → filters.js → app.js → measure.js → tools.js → feeds.js → present.js`. Ссылка со страницей ЖК (`#s=…"pg":true`) — класс `zk-only`: только страница, без карты; снимает feeds.js (`zkOnly`) при уходе на карту |
 | [metro-new.js](metro-new.js) | `METRO_NEW`: новые станции, линии и МЦД со сроками (выгрузка molodostroy.ru) → слои `mnew-*` в basemap.js |
 | [basemap.js](basemap.js) | MapLibre/OpenFreeMap → `kmap`, объект карты, слои и режим инструментов |
 | [filters.js](filters.js) | `FACETS` и данные фильтров → [app.js](app.js): отбор и UI |
@@ -17,6 +17,8 @@
 | [present.js](present.js) | Подборка лотов для клиента (кнопки «В презентацию» ставит feeds.js: `lotOf`, `addBtn`) → ссылка через [presentations.js](../../../server/src/modules/presentations.js), открывается без входа в [share.html](share.html); PDF без библиотек (как калькулятор). Кнопка «Презентация» — в шапке карты, а на открытой странице ЖК — в шапке разделов `.zk-nav` из feeds.js |
 | Данные каталога/фидов | [karta-sync.js](../../../server/src/karta-sync.js) → feeds/gal/media; каталог ЖК проверять отдельно |
 | Фото с сайтов | [karta-photos.js](../../../server/src/karta-photos.js) → media и список фото → feeds.js |
+
+Из оболочки: `kartaBack` / `kartaHome` (свайп, логотип) и `kartaOpen(id)` — страница ЖК по номеру `it.i`; её зовёт [index.js](index.js) по `sessionStorage['pa.karta.open']` и сигналу `pa:karta-open` от поиска на [главной](../dashboard/index.js).
 
 Обратные связи: изменение `F`, `selected`, `map`, `openPage/closePage` проверить в feeds.js и tools.js;
 изменение полей фида — в синхронизации, фильтрах, карте и карточке ЖК. Это существующая связанность, не независимые ES-модули.
