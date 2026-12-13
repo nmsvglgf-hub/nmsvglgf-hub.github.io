@@ -38,21 +38,21 @@ export const MODULES = [
   { id: 'fixation', title: 'Фиксация клиентов', group: 'main' },
   { id: 'fixation-desk', title: 'Заявки на фиксацию', group: 'main' },
   { id: 'calculator', title: 'Ипотечный калькулятор', group: 'main' }, // свой раздел: app/modules/calculator (расчёт — core/mortgage.js)
-  { id: 'commission', title: 'КВ застройщиков', group: 'main', legacy: 'commission' },
+  { id: 'commission', title: 'КВ застройщиков', group: 'main' }, // свой раздел: app/modules/commission (цифры — server/kv.csv, контакты — лист менеджеров)
   { id: 'dev-contacts', title: 'Контакты застройщиков', group: 'main', legacy: 'dev-contacts' },
   { id: 'stats', title: 'Статистика продаж', group: 'main', legacy: 'stats' },
   { id: 'deals', title: 'Подтверждённые сделки', group: 'main', legacy: 'deals' },
   { id: 'rental', title: 'Аналитика аренды', group: 'main', legacy: 'rental' },
   { id: 'duty', title: 'График дежурств', group: 'main', legacy: 'duty' },
   { id: 'erz', title: 'Рейтинг застройщиков', group: 'main' }, // свой раздел: app/modules/erz (срезы ЕРЗ — server/src/erz-sync.js)
-  { id: 'karta', title: 'Карта новостроек', group: 'main' }, // свой раздел: app/modules/karta (Яндекс Карты)
+  { id: 'karta', title: 'Карта новостроек', group: 'main' }, // свой раздел: app/modules/karta (MapLibre)
   { id: 'brief', title: 'Бриф клиента', group: 'tools', sub: 'Работа', legacy: 'brief' },
   { id: 'installments', title: 'Рассрочки', group: 'tools', sub: 'База знаний компании', legacy: 'installments' },
   { id: 'no-pv', title: 'Без ПВ', group: 'tools', sub: 'База знаний компании', legacy: 'no-pv' },
   { id: 'consult-dash', title: 'Аналитика консультаций', group: 'tools', sub: 'Консультант', legacy: 'consult-dash' },
   { id: 'sources', title: 'Источники данных', group: 'control', legacy: 'sources' },
   { id: 'dev-feeds', title: 'Фиды от застройщиков', group: 'control' }, // свой раздел: app/modules/dev-feeds (ссылки на фиды → квартиры на карте)
-  { id: 'fixation-control', title: 'Фиксация клиентов', group: 'control' }, // кто отправляет заявки и кто фиксирует (те же галочки ролей)
+  { id: 'fixation-control', title: 'Настройка фиксации', group: 'control' }, // кто отправляет заявки и кто фиксирует (те же галочки ролей)
   { id: 'dev-console', title: 'Консоль разработчика', group: 'system' }
 ];
 export const MODULE_IDS = MODULES.map((m) => m.id);
@@ -73,7 +73,7 @@ const AGENT = ['dashboard', 'studio', 'promo', 'tours', 'dev-contacts', 'stats',
 export const DEFAULT_ACCESS = {
   agent: [...AGENT, 'karta', 'fixation'], // карта новостроек агентам — решение владельца 2026-12-09
   consultant: [...AGENT, 'consult-dash', 'fixation'],
-  rop: [...MODULES.filter((m) => m.legacy && m.group !== 'control').map((m) => m.id), 'calculator', 'erz', 'fixation'], // калькулятор и рейтинг были у РОПа разделами сборки
+  rop: [...MODULES.filter((m) => m.legacy && m.group !== 'control').map((m) => m.id), 'calculator', 'erz', 'commission', 'fixation'], // калькулятор, рейтинг и КВ были у РОПа разделами сборки
   aup: ['dashboard', 'tours'],
   fixer: ['dashboard', 'fixation-desk']
 };

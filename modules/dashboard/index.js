@@ -3,7 +3,7 @@
 // Данные: туры (/api/tours), дежурный (/api/duty), свежие сделки без агентов и комиссий (/api/deals/recent), ЖК карты.
 // Статистика продаж остаётся внутри сборки — на неё только ссылка, без цифр.
 import { MODULES } from '../../core/catalog.js';
-import { api, esc, ask, busy, say } from '../../core/ui.js';
+import { api, esc, ask, busy, say, notice } from '../../core/ui.js';
 import { icon } from '../../core/icons.js';
 
 const MSK = { timeZone: 'Europe/Moscow' };
@@ -24,7 +24,7 @@ const DESC = {
   fixation: 'Заявка на фиксацию клиента у застройщика',
   'fixation-desk': 'Заявки агентов: зафиксировать и ответить',
   calculator: 'Платёж, переплата, отчёт клиенту',
-  commission: 'Комиссия застройщиков: прямой договор и ТрендАгент',
+  commission: 'Вознаграждение по каждому ЖК и контакты застройщиков',
   'dev-contacts': 'Менеджеры отделов продаж по ЖК',
   stats: 'Продажи по ЖК и застройщикам, Москва и МО',
   deals: 'Подтверждённые сделки агентства',
@@ -50,7 +50,7 @@ const ACTIONS = [
   ['consult-dash', 'Аналитика консультаций'],
   ['brief', 'Заполнить бриф клиента']
 ];
-const SEARCH_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+const SEARCH_ICON = icon('search', 18);
 
 // Каталог ЖК карты (data/karta.json, только с доступом к карте) — грузится при первом поиске, один раз за сеанс
 let zkLoad = null;
@@ -159,7 +159,8 @@ export default {
     const loadDuty = () => api('/api/duty').then((d) => { const el = $('[data-duty]'); el.innerHTML = dutyHtml(d, todayMsk()); el.hidden = false; }).catch(() => { $('[data-duty]').hidden = true; });
     if (has('duty')) { loadDuty(); dutyTimer = setInterval(loadDuty, 5 * 60 * 1000); }
 
-    if (has('deals')) api('/api/deals/recent').then((d) => { const el = $('[data-deals]'); el.innerHTML = dealsHtml(d); el.hidden = false; }).catch(() => {});
+    if (has('deals')) api('/api/deals/recent').then((d) => { const el = $('[data-deals]'); el.innerHTML = dealsHtml(d); el.hidden = false; })
+      .catch(() => { const el = $('[data-deals]'); el.innerHTML = notice('Последние сделки не загрузились. Обновите страницу.', true); el.hidden = false; });
 
     // ——— Туры ———
     let tours = [], today = '';

@@ -15,7 +15,7 @@ const ACTIONS = {
   'tour.signup': 'записался на тур', 'tour.wait': 'в листе ожидания тура', 'tour.leave': 'отменил запись на тур', 'tour.attend': 'отмечена явка на туре'
 };
 // Вкладки центра: сам центр и разделы группы 'control' (источники данных, фиды застройщиков)
-const tabs = (current) => `<nav class="seg" aria-label="Центр управления" style="margin-bottom:16px">${CONTROL_TABS.map((t) =>
+const tabs = (current) => `<nav class="seg pa-mb" aria-label="Центр управления">${CONTROL_TABS.map((t) =>
   `<a class="seg__btn" href="/${t.id}"${t.id === current ? ' aria-current="page" aria-pressed="true"' : ''}>${esc(t.title)}</a>`).join('')}</nav>`;
 
 export default {
@@ -24,14 +24,14 @@ export default {
   render: () => `<div class="page-head"><div class="page-head__text"><span class="eyebrow">Управление</span><h1 class="h1">Центр управления</h1>
       <p class="lead">Роли, доступ к разделам, сотрудники и источники данных. Изменения действуют сразу и записываются в журнал.</p></div></div>
     ${tabs('control')}
-    <div class="notice" data-msg hidden role="status" style="margin-bottom:16px"></div>
-    <section class="card card--pad" style="margin-bottom:16px"><h2 class="card__title">Роли</h2>
-      <p class="field__hint" style="margin:0 0 12px">Закреплённую роль нельзя удалить. Удаляется только роль без сотрудников. Новые сотрудники получают роль «Агент».</p>
+    <div class="notice pa-mb" data-msg hidden role="status"></div>
+    <section class="card card--pad pa-mb"><h2 class="card__title">Роли</h2>
+      <p class="field__hint pa-m0 pa-mb-sm">Закреплённую роль нельзя удалить. Удаляется только роль без сотрудников. Новые сотрудники получают роль «Агент».</p>
       <div class="table-scroll" data-roles></div>
-      <form data-role-add style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input class="input" name="title" maxlength="60" required placeholder="Название новой роли" aria-label="Название новой роли" style="flex:1;min-width:200px"><button class="btn btn--primary" type="submit">Добавить роль</button></form>
+      <form class="pa-row pa-mt-sm" data-role-add><input class="input" name="title" maxlength="60" required placeholder="Название новой роли" aria-label="Название новой роли" style="flex:1;min-width:200px"><button class="btn btn--primary" type="submit">Добавить роль</button></form>
     </section>
-    <section class="card card--pad" style="margin-bottom:16px"><h2 class="card__title">Кто видит разделы</h2><div class="table-scroll" data-matrix></div></section>
-    <section class="card card--pad" style="margin-bottom:16px"><h2 class="card__title">Сотрудники и уровни допуска</h2><div class="table-scroll" data-users></div></section>
+    <section class="card card--pad pa-mb"><h2 class="card__title">Кто видит разделы</h2><div class="table-scroll" data-matrix></div></section>
+    <section class="card card--pad pa-mb"><h2 class="card__title">Сотрудники и уровни допуска</h2><div class="table-scroll" data-users></div></section>
     <section class="card card--pad"><h2 class="card__title">Журнал</h2><div class="table-scroll" data-log></div></section>`,
 
   mount(root, { me }) {
@@ -78,6 +78,7 @@ export default {
 
     root.addEventListener('change', async (e) => {
       const el = e.target;
+      if (!el.dataset.roleField && !el.dataset.module && !el.dataset.field) return; // поле новой роли и прочее — не сохраняются сами
       $('[data-msg]').hidden = true;
       try {
         if (el.dataset.roleField) {
@@ -90,8 +91,8 @@ export default {
           if (id === me.id && el.dataset.field !== 'role' && !(await ask('Это ваш аккаунт. Точно изменить?', { ok: 'Изменить' }))) { el.checked = !el.checked; return; }
           const body = el.dataset.field === 'role' ? { role: el.value } : el.dataset.field === 'isOwner' ? { isOwner: el.checked } : { blocked: !el.checked };
           await api('/api/control/users/' + encodeURIComponent(id), { method: 'PATCH', body });
-          // Сняли владельца с себя — центр управления больше не ваш: на главную, с новым меню
-          if (id === me.id && el.dataset.field === 'isOwner' && !el.checked) return location.assign('/');
+          // Свой аккаунт: другая роль, снятый владелец или выключенный доступ меняют меню и права — заново с главной
+          if (id === me.id && (el.dataset.field !== 'isOwner' || !el.checked)) return location.assign('/');
         }
       } catch (err) { fail(err); }
       load().catch(fail);
